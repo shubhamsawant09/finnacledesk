@@ -43,3 +43,14 @@ For each question, write two or three sentences in your own words, with one real
 6. We use vectors and top-k search for information retrieval, hash sets for rule validation and duplicate detection, graphs for agent execution, and state machines for claim management.
 7. We measure token consumption, response latency and API costs using LangSmith. Multiple AI calls may be required for tool selection, execution and generating the final response.
 8. I developed the system incrementally across six modules, implementing backend logic, RAG, AI agents and claim workflows. I used Git for version control and Kiro's development notes to track implementation decisions.
+
+
+1. FinnacleDesk uses a modular architecture where the frontend handles user interaction, the backend processes requests through handle(), and the AI agent uses tools to perform tasks. This separation makes the system easier to maintain, test and scale.
+2. We use RAG to retrieve relevant information from our handbook using vector similarity search. We use Gemini Embedding 2 and ChromaDB to index 12 passages and validate generated rule IDs against retrieved IDs to reduce hallucinations.
+3. The agent cannot access arbitrary employee data or make unrestricted decisions. We enforce identity validation, a four-tool-call limit, predefined business rules and manager approval.
+4. We use exponential backoff, retrying failed requests up to three times with increasing wait periods. If all attempts fail, the system returns a user-friendly error.
+5. We send only the information required for the task and use synthetic data during development. API keys are stored in .env, and employee identity is obtained from a trusted source rather than user messages.
+6. We use vector similarity and top-k search for information retrieval, sets for rule validation and duplicate detection, graphs for agent execution, and state machines for claim management.
+7. We measure token consumption, response latency and API costs. Our logs show Gemini generated responses using 400–866 tokens, while handbook search took approximately 0.54–1.06 seconds in the observed requests.
+8. I developed the system incrementally across six modules, covering backend logic, RAG, AI agents and claim workflows. I used Git for version control and Kiro's development notes to track implementation decisions.
+
