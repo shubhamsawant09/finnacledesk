@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+1. FinnacleDesk uses a modular architecture where the frontend handles user interaction, the backend processes requests through handle(), and the AI agent uses tools to perform specific tasks. This separation makes the system easier to maintain, test and scale.
+2. We use RAG to retrieve relevant information from our handbook using vector similarity search. We validate generated rule IDs against retrieved IDs to prevent hallucinated references.
+3. The agent cannot access arbitrary employee data or make unrestricted decisions. We enforce identity validation, a four-tool-call limit, predefined business rules and manager approval.
+4. We use exponential backoff, retrying failed requests up to three times with increasing wait periods. If all attempts fail, the system returns a user-friendly error.
+5. We send only the information required for the task and use synthetic data during development. API keys are stored securely in .env, and employee identity is never taken directly from user messages.
+6. We use vectors and top-k search for information retrieval, hash sets for rule validation and duplicate detection, graphs for agent execution, and state machines for claim management.
+7. We measure token consumption, response latency and API costs using LangSmith. Multiple AI calls may be required for tool selection, execution and generating the final response.
+8. I developed the system incrementally across six modules, implementing backend logic, RAG, AI agents and claim workflows. I used Git for version control and Kiro's development notes to track implementation decisions.
