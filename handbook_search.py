@@ -67,7 +67,42 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get the question embedding
+    question_vector = embed_question(question)
+    
+    # Open the ChromaDB collection
+    collection = open_collection()
+    
+    # Query for TOP_K nearest neighbors
+    results = collection.query(
+        query_embeddings=[question_vector],
+        n_results=TOP_K
+    )
+    
+    # Build the passages list from results
+    passages = []
+    
+    # ChromaDB returns results as lists indexed by query (we have only one query)
+    ids = results['ids'][0] if results['ids'] else []
+    distances = results['distances'][0] if results['distances'] else []
+    metadatas = results['metadatas'][0] if results['metadatas'] else []
+    
+    for idx in range(len(ids)):
+        # Calculate score: 1 - distance, clamped to [0, 1]
+        distance = distances[idx]
+        score = max(0.0, min(1.0, 1.0 - distance))
+        
+        # Build passage dict with metadata and score
+        passage = {
+            "rule_id": metadatas[idx]["rule_id"],
+            "title": metadatas[idx]["title"],
+            "text": metadatas[idx]["text"],
+            "source": metadatas[idx]["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +111,20 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Create a set of rule IDs that were actually found in the search
+    found_ids = {p["rule_id"] for p in passages}
+    
+    # Find all rule IDs mentioned in the reply (using the RULE_ID pattern)
+    mentioned_ids = RULE_ID.findall(reply)
+    
+    # Filter to keep only IDs that were found, preserving order and removing duplicates
+    result = []
+    seen = set()
+    
+    for rule_id in mentioned_ids:
+        # Only include if it was found in the search and we haven't added it yet
+        if rule_id in found_ids and rule_id not in seen:
+            result.append(rule_id)
+            seen.add(rule_id)
+    
+    return result
