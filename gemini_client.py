@@ -49,4 +49,51 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Start timing to measure total duration including retries
+    start_time = time.time()
+    
+    # Step 2: Define inner function with retry decorator
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
+        before_sleep=lambda retry_state: logger.warning(
+            f"Gemini call failed, retrying (attempt {retry_state.attempt_number})..."
+        )
+    )
+    def _do_call():
+        """Make the actual API call with automatic retries."""
+        # Step 3: Create client and call Gemini API
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        return response
+    
+    # Step 4: Call the inner function with error handling
+    try:
+        response = _do_call()
+    except Exception as e:
+        # After 3 failed attempts, convert to GeminiAPIError
+        raise GeminiAPIError(f"Gemini API failed after 3 attempts: {str(e)}")
+    
+    # Step 5: Extract the reply text (empty string if missing)
+    reply = getattr(response, "text", "")
+    
+    # Step 6: Extract token counts from usage_metadata
+    usage = response.usage_metadata
+    usage_metadata = {
+        "input_tokens": usage.prompt_token_count,
+        "output_tokens": usage.candidates_token_count,
+        "total_tokens": usage.total_token_count
+    }
+    
+    # Step 7: Calculate duration and return complete result
+    duration = time.time() - start_time
+    
+    return {
+        "reply": reply,
+        "usage_metadata": usage_metadata,
+        "duration": duration
+    }
