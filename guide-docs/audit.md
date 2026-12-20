@@ -230,7 +230,7 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Done:** Code generation plan approved.
 **Decision:** Writing the code.
 
-## Code and Test Run, 2026-12-20T07:11:46Z
+## Code and Test Run, 2026-12-20T07:13:28Z
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 6: evals in CI"."
 **Done:** Added two cases to scenarios.yaml; all tests pass (module 6, evals and full suite).
-**Decision:** Moving to Finish stage.
+**Decision:** Ready to commit.
